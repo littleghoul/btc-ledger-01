@@ -209,6 +209,10 @@ class Bot:
             return '{"action":"hold"}'
         spend = (equity * pct) // 100
         self.pending.append((asset, "buy", spend))
+        # The stop-loss trails the current position's peak: reset it to the
+        # entry close, so a previous position's higher peak cannot trigger
+        # an immediate stop the moment this one fills.
+        self.peak[asset] = close
         return json.dumps({"action": "buy", "pct": pct}, separators=(",", ":"))
 
     def _sell(self, asset, pct, equity, close):
